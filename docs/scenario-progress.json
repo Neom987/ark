@@ -1,0 +1,72 @@
+[
+  {
+    "id": "notz",
+    "name": "狂热之夜",
+    "en": "Night of the Zealot",
+    "scenarios": [
+      {
+        "id": "gathering",
+        "name": "聚集",
+        "status": "partial",
+        "note": "可游玩规则开发版；尚未通过完整卡牌、规则和战役验收。"
+      },
+      {
+        "id": "midnight",
+        "name": "午夜假面",
+        "status": "unimplemented"
+      },
+      {
+        "id": "devourer",
+        "name": "吞噬者之下",
+        "status": "unimplemented"
+      }
+    ]
+  },
+  {
+    "id": "dunwich",
+    "name": "敦威治遗产",
+    "en": "The Dunwich Legacy",
+    "scenarios": [
+      {
+        "id": "extracurricular",
+        "name": "课外活动",
+        "status": "unimplemented"
+      },
+      {
+        "id": "house",
+        "name": "赌场惊魂",
+        "status": "unimplemented"
+      },
+      {
+        "id": "museum",
+        "name": "米斯卡塔尼克博物馆",
+        "status": "unimplemented"
+      },
+      {
+        "id": "essex",
+        "name": "艾塞克斯特快",
+        "status": "unimplemented"
+      },
+      {
+        "id": "blood",
+        "name": "血染祭坛",
+        "status": "unimplemented"
+      },
+      {
+        "id": "unseen",
+        "name": "无形之物",
+        "status": "unimplemented"
+      },
+      {
+        "id": "doom",
+        "name": "毁灭之地",
+        "status": "unimplemented"
+      },
+      {
+        "id": "lost",
+        "name": "迷失时空",
+        "status": "unimplemented"
+      }
+    ]
+  }
+]

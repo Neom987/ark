@@ -5,7 +5,7 @@ const base=process.env.GAME_URL||'http://127.0.0.1:4180';const server=process.en
 let browser,page;const report={base,checks:[],errors:[],startedAt:new Date().toISOString()};
 try{
  browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.errors.push(`${r.status()} ${r.url()}`);});
- for(let retry=0;retry<30;retry++){try{await page.goto(base);break;}catch(e){if(retry===29)throw e;await new Promise(r=>setTimeout(r,200));}}
+ for(let retry=0;retry<30;retry++){try{report.errors=[];const response=await page.goto(base);if(response&&response.status()>=400)throw new Error(`Homepage HTTP ${response.status()}`);break;}catch(e){if(retry===29)throw e;await new Promise(r=>setTimeout(r,1000));}}
  await page.getByRole('button',{name:'开启调查',exact:true}).waitFor();await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
  assert.equal(await page.title(),'诡镇档案 · 调查桌');report.checks.push('home and static resources');
  await page.getByRole('button',{name:'牌组',exact:true}).click();await page.locator('#cardSearch').fill('01016');assert.equal(await page.locator('.deck-row').count(),1);await page.getByRole('button',{name:'保存牌组',exact:true}).click();report.checks.push('deck search and save');

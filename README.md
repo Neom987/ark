@@ -36,7 +36,9 @@ npm run dev
 
 `.github/workflows/pages.yml` 在 `main` 推送后执行规则测试、生成内容进度表、构建，并调用官方 Pages Actions。仓库的 Settings → Pages 需要启用 GitHub Actions。
 
-远程仓库：[Neom987/ark](https://github.com/Neom987/ark)。源码已提交，GitHub Actions 的规则测试、构建及 67 步浏览器胜利回归已通过。Pages 发布因尚未启用返回 404，线上验收未完成；实际日志见 [测试报告](docs/TEST-REPORT.md)。
+在线游戏：**https://neom987.github.io/ark/**
+
+远程仓库：[Neom987/ark](https://github.com/Neom987/ark)。已启用 Pages，测试、构建、部署与针对实际线上网址的 67 步浏览器胜利回归均通过。详情见 [测试报告](docs/TEST-REPORT.md) 与 [Actions 运行 48693885997](https://github.com/Neom987/ark/actions/runs/48693885997)。这只验证当前《聚集》受限版本，完整第一季与在线合作仍未完成。
 
 ## 目录
 

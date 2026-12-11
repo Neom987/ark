@@ -36,7 +36,7 @@ npm run dev
 
 `.github/workflows/pages.yml` 在 `main` 推送后执行规则测试、生成内容进度表、构建，并调用官方 Pages Actions。仓库的 Settings → Pages 需要启用 GitHub Actions。
 
-**截至本检查点，尚未创建远程仓库、推送、启用 Pages 或完成线上验收。** 这是发布状态记录，不是部署完成说明。
+远程仓库：[Neom987/ark](https://github.com/Neom987/ark)。源码已提交，GitHub Actions 已触发。Pages 尚未启用，线上验收尚未完成；发布状态会继续据实际测试更新。
 
 ## 目录
 

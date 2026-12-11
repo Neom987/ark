@@ -2,16 +2,16 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {mkdir,writeFile} from 'node:fs/promises';import {playthrough} from './playthrough.mjs';
 await mkdir('test-results',{recursive:true});
 const base=process.env.GAME_URL||'http://127.0.0.1:4180';const server=process.env.GAME_URL?null:spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,PORT:'4180'},stdio:'inherit'});
-let browser;const report={base,checks:[],errors:[],startedAt:new Date().toISOString()};
+let browser,page;const report={base,checks:[],errors:[],startedAt:new Date().toISOString()};
 try{
- browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.errors.push(`${r.status()} ${r.url()}`);});
+ browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.errors.push(`${r.status()} ${r.url()}`);});
  for(let retry=0;retry<30;retry++){try{await page.goto(base);break;}catch(e){if(retry===29)throw e;await new Promise(r=>setTimeout(r,200));}}
  await page.getByRole('button',{name:'开启调查',exact:true}).waitFor();await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
  assert.equal(await page.title(),'诡镇档案 · 调查桌');report.checks.push('home and static resources');
  await page.getByRole('button',{name:'牌组',exact:true}).click();await page.locator('#cardSearch').fill('01016');assert.equal(await page.locator('.deck-row').count(),1);await page.getByRole('button',{name:'保存牌组',exact:true}).click();report.checks.push('deck search and save');
  await page.getByRole('button',{name:'开启调查',exact:true}).click();await page.locator('#difficulty').selectOption('easy');await page.locator('#seed').fill('4');await page.getByRole('button',{name:'进入书房',exact:true}).click();
  const trace=[];const reference=playthrough(4,{difficulty:'easy',trace});assert(reference.finished);assert.equal(reference.state.result.resolution,'burn');
- const matching=async(cmd)=>{const all=page.locator('[data-command]');const attrs=await all.evaluateAll(xs=>xs.map(e=>({value:e.getAttribute('data-command'),disabled:e.disabled})));const i=attrs.findIndex(x=>!x.disabled&&Object.entries(cmd).every(([k,v])=>v===undefined||JSON.parse(x.value)[k]===v));return i<0?null:all.nth(i);};
+ const matching=async(cmd)=>{const all=page.locator('[data-command]');const attrs=await all.evaluateAll(xs=>xs.map(e=>({value:e.getAttribute('data-command'),disabled:e.disabled})));const i=attrs.findIndex(x=>!x.disabled&&Object.entries(cmd).every(([k,v])=>v===undefined||JSON.stringify(JSON.parse(x.value)[k])===JSON.stringify(v)));return i<0?null:all.nth(i);};
  const close=async()=>{if(await page.locator('.dialog').count())await page.getByRole('button',{name:'关闭',exact:true}).click();};
  let checkedRefresh=false;
  for(const [index,cmd] of trace.entries()){
@@ -30,4 +30,4 @@ try{
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/table-mobile.png',fullPage:true});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false,'mobile page has horizontal viewport overflow');report.checks.push('390px viewport: controls render, no document overflow');
  await page.getByRole('button',{name:'设置',exact:true}).click();await page.locator('#motion').uncheck();await page.getByRole('button',{name:'保存设置',exact:true}).click();assert.equal(await page.locator('html').getAttribute('data-motion'),'off');await close();report.checks.push('reduced animation setting');
  assert.equal(report.errors.length,0,report.errors.join('\n'));report.status='passed';
-}catch(e){report.status='failed';report.failure=e.stack;throw e;}finally{report.finishedAt=new Date().toISOString();await writeFile('test-results/browser-report.json',JSON.stringify(report,null,2));if(browser)await browser.close();if(server)server.kill();console.log(JSON.stringify(report,null,2));}
+}catch(e){report.status='failed';report.failure=e.stack;if(page)await page.screenshot({path:'test-results/failure.png',fullPage:true}).catch(()=>{});throw e;}finally{report.finishedAt=new Date().toISOString();await writeFile('test-results/browser-report.json',JSON.stringify(report,null,2));if(browser)await browser.close();if(server)server.kill();console.log(JSON.stringify(report,null,2));}
